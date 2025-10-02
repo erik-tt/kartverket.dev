@@ -1,6 +1,7 @@
 import { createBackend } from '@backstage/backend-defaults';
 import { authModuleMicrosoftProvider } from './plugins/extensions/auth';
 import { msGroupTransformerCatalogModule } from './plugins/extensions/catalog';
+import { eventsModuleCatalogErrors } from './plugins/extensions/eventsModuleCatalogErrors';
 
 const backend = createBackend();
 
@@ -24,6 +25,7 @@ backend.add(
 );
 backend.add(import('@backstage/plugin-catalog-backend-module-logs'));
 backend.add(import('@backstage/plugin-catalog-backend-module-openapi'));
+backend.add(eventsModuleCatalogErrors);
 
 // Explore
 backend.add(import('@backstage-community/plugin-explore-backend'));
@@ -58,5 +60,8 @@ backend.add(import('@backstage/plugin-techdocs-backend'));
 
 // Security metrics
 backend.add(import('@kartverket/backstage-plugin-security-metrics-backend'));
+
+// Notifications
+backend.add(import('@backstage/plugin-notifications-backend'));
 
 backend.start();
