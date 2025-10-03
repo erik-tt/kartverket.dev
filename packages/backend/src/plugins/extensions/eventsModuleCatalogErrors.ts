@@ -4,6 +4,7 @@ import {
   createBackendModule,
 } from '@backstage/backend-plugin-api';
 import { eventsServiceRef, EventParams } from '@backstage/plugin-events-node';
+import { notificationService } from '@backstage/plugin-notifications-node';
 
 interface EventsPayload {
   entity: string;
@@ -23,8 +24,26 @@ export const eventsModuleCatalogErrors = createBackendModule({
       deps: {
         events: eventsServiceRef,
         logger: coreServices.logger,
+        notificationService: notificationService,
       },
-      async init({ events, logger }) {
+      // eslint-disable-next-line @typescript-eslint/no-shadow
+      async init({ events, logger, notificationService }) {
+        logger.info(
+          'PRØVER Å SENDE NOTIFICATION-------------------------------------',
+        );
+        // try {
+        //   await notificationService.send({
+        //     recipients: {
+        //       type: 'broadcast',
+        //     },
+        //     payload: {
+        //       title: 'TEST-2',
+        //     },
+        //   });
+        // } catch (error) {
+        //   logger.error('KLARTE IKKE LAGE NOTIFICATION:');
+        // }
+
         events.subscribe({
           id: 'catalog',
           topics: [CATALOG_ERRORS_TOPIC],
@@ -32,9 +51,21 @@ export const eventsModuleCatalogErrors = createBackendModule({
             const event = params as EventsParamsWithPayload;
             const { entity, location, errors } = event.eventPayload;
             // Add custom logic here for responding to errors
-            
-
             for (const error of errors) {
+              await notificationService.send({
+                recipients: {
+                  type: 'entity',
+                  entityRef: entity,
+                },
+                payload: {
+                  title: error.message,
+                  description: `Error from catalog-info.yaml: ${location}`,
+                  severity: 'high',
+                },
+              });
+              logger.warn(
+                'TESTA LOGGARNA LOGGAR LOGGAR TESTA TESTA TESTA TESTA',
+              );
               logger.warn(error.message, {
                 entity,
                 location,

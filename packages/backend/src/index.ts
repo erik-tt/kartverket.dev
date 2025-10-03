@@ -7,6 +7,7 @@ const backend = createBackend();
 
 // App
 backend.add(import('@backstage/plugin-app-backend'));
+backend.add(import('@backstage/plugin-events-backend'));
 
 // Auth
 backend.add(import('@backstage/plugin-auth-backend'));
