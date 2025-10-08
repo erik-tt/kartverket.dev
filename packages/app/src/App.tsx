@@ -49,6 +49,10 @@ import { DaskOnboardingPage } from '@kartverket/backstage-plugin-dask-onboarding
 import { pluginRiScNorwegianTranslation } from '@kartverket/backstage-plugin-risk-scorecard';
 import { OpencostPage } from '@kartverket/backstage-plugin-opencost';
 import { NotificationsPage } from '@backstage/plugin-notifications';
+import {
+  CatalogCreatorPage,
+  catalogCreatorPlugin,
+} from '@kartverket/plugin-catalog-creator';
 
 const app = createApp({
   __experimentalTranslations: {
@@ -99,6 +103,7 @@ const app = createApp({
       registerApi: catalogImportPlugin.routes.importPage,
     });
     bind(scaffolderPlugin.externalRoutes, {
+      registerComponent: catalogCreatorPlugin.routes.root,
       viewTechDoc: techdocsPlugin.routes.docRoot,
     });
     bind(orgPlugin.externalRoutes, {
@@ -151,6 +156,7 @@ const routes = (
     <Route path="/dask-onboarding" element={<DaskOnboardingPage />} />
     <Route path="/opencost" element={<OpencostPage />} />
     <Route path="/notifications" element={<NotificationsPage />} />
+    <Route path="/catalog-creator" element={<CatalogCreatorPage />} />
   </FlatRoutes>
 );
 

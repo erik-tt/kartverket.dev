@@ -1,7 +1,7 @@
 import { createBackend } from '@backstage/backend-defaults';
 import { authModuleMicrosoftProvider } from './plugins/extensions/auth';
 import { msGroupTransformerCatalogModule } from './plugins/extensions/catalog';
-import { eventsModuleCatalogErrors } from './plugins/extensions/eventsModuleCatalogErrors';
+import { catalogErrorMonitorModule } from './plugins/extensions/catalogErrorMonitorModule';
 
 const backend = createBackend();
 
@@ -26,7 +26,7 @@ backend.add(
 );
 backend.add(import('@backstage/plugin-catalog-backend-module-logs'));
 backend.add(import('@backstage/plugin-catalog-backend-module-openapi'));
-backend.add(eventsModuleCatalogErrors);
+backend.add(catalogErrorMonitorModule);
 
 // Explore
 backend.add(import('@backstage-community/plugin-explore-backend'));
