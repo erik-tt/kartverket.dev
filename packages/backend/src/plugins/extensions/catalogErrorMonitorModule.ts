@@ -54,10 +54,13 @@ export const catalogErrorMonitorModule = createBackendModule({
           if (
             !entityRefRelations ||
             entityRefRelations?.length < 1 ||
-            entityRefRelations.length > 1000
+            entityRefRelations.length > 100
           ) {
+            logger.error(`Lengde: ${entityRefRelations?.length}`);
             return [];
           }
+
+          logger.error(`Lengde: ${entityRefRelations.length}`);
 
           const relatedEntities = await catalogApi.getEntitiesByRefs(
             {
@@ -88,29 +91,48 @@ export const catalogErrorMonitorModule = createBackendModule({
 
             try {
               const { items: entities } = await catalogClient.getEntities(
-                {},
+                {
+                  filter: [
+                    {
+                      kind: [
+                        'Component',
+                        'Domain',
+                        'System',
+                        'Resource',
+                        'Template',
+                        'Location',
+                        'API',
+                      ],
+                    },
+                  ],
+                },
                 { token },
               );
 
-              const listErrors = [];
               for (const entity of entities) {
+                logger.error('NY ENTITET:');
                 const relationWarnings = await getRelationWarnings(
                   entity,
                   catalogClient,
                   token,
                 );
-
+                let entityNamespace = 'default';
                 let entityOwner = '';
-                if (entity.kind === 'group') {
+                if (entity.kind === 'Group') {
                   entityOwner = entity.metadata.name;
-                  logger.error(entityOwner);
+                  entityNamespace = entity.metadata.namespace
+                    ? entity.metadata.namespace
+                    : 'default';
+                  logger.error(`Entityname på group: ${entity.metadata.name}`);
                 } else {
                   entityOwner = entity.spec?.owner
                     ? (entity.spec.owner as string)
                     : 'skvis';
                 }
+                logger.error(entity.kind);
+                logger.error(entityOwner);
 
-                const entityLink = `/catalog/default/${entity.kind}/${entity.metadata.name}`;
+                const entityLink = `/catalog/${entityNamespace}/${entity.kind}/${entity.metadata.name}`;
 
                 const notificationScope = `${entity.metadata.name}${relationWarnings.join()}`;
 
@@ -131,10 +153,7 @@ export const catalogErrorMonitorModule = createBackendModule({
                   });
                 }
 
-                console.log(relationWarnings);
-                if (relationWarnings.length > 0) {
-                  listErrors.push(relationWarnings);
-                }
+                logger.error('Entitet slutt');
               }
             } catch (error) {
               logger.error('Failed to check catalog for errors:');
